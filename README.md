@@ -25,11 +25,11 @@ VITE_SUPABASE_ANON_KEY=DEIN_PUBLISHABLE_ODER_ANON_KEY
 
 ```bash
 supabase secrets set RESEND_API_KEY=dein_resend_api_key
-supabase secrets set CONTACT_EMAIL=deine-empfangsadresse@example.com
+supabase secrets set CONTACT_EMAILS="tayrondrankiewicz0905@gmail.com,hannesbrieden@gmail.com"
 supabase secrets set CONTACT_FROM_EMAIL="DropZone <kontakt@deine-verifizierte-domain.de>"
 ```
 
-6. Die E-Mail-Adresse unter `CONTACT_EMAIL` erhält alle Kontaktformular-Nachrichten. `CONTACT_FROM_EMAIL` muss bei Resend als Absender verifiziert sein.
+6. Beide Adressen unter `CONTACT_EMAILS` erhalten jede Kontaktformular-Nachricht. Trenne mehrere Empfänger mit Kommas. `CONTACT_FROM_EMAIL` muss bei Resend als Absender verifiziert sein.
 
 ## Sicherheit
 
