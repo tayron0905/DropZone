@@ -16,16 +16,16 @@ serve(async (req) => {
       return new Response(JSON.stringify({ error: "Invalid input" }), { status: 400, headers: { ...cors, "Content-Type": "application/json" } });
     }
     const apiKey = Deno.env.get("RESEND_API_KEY");
-    const recipient = Deno.env.get("CONTACT_EMAIL");
+    const recipients = (Deno.env.get("CONTACT_EMAILS") ?? "").split(",").map((address) => address.trim()).filter(Boolean);
     const sender = Deno.env.get("CONTACT_FROM_EMAIL");
-    if (!apiKey || !recipient || !sender) {
+    if (!apiKey || recipients.length === 0 || !sender) {
       return new Response(JSON.stringify({ error: "Contact email is not configured yet" }), { status: 503, headers: { ...cors, "Content-Type": "application/json" } });
     }
     const result = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { "Authorization": `Bearer ${apiKey}`, "Content-Type": "application/json" },
       body: JSON.stringify({
-        from: sender, to: [recipient], reply_to: email.trim(),
+        from: sender, to: recipients, reply_to: email.trim(),
         subject: `DropZone Kontakt: ${name.trim().slice(0, 80)}`,
         text: `Name: ${name.trim()}\nE-Mail: ${email.trim()}\n\nNachricht:\n${message.trim()}`
       })
