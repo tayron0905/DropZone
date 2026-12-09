@@ -47,7 +47,7 @@ export default function App() {
     e.preventDefault(); setContactStatus("");
     if (!supabase) { setContactStatus("Bitte zuerst Supabase verbinden – die Einrichtung steht in der README."); return; }
     setBusy(true);
-    const { data, error } = await supabase.functions.invoke("send-contact", { body: {
+    const { data, error } = await supabase.functions.invoke("rapid-worker", { body: {
       name: contactName.trim(), email: contactEmail.trim(), message: contactMessage.trim()
     }});
     setBusy(false);
