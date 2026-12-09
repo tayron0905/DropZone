@@ -39,7 +39,7 @@ export default function App() {
     setBusy(true);
     const { error } = await supabase.from("community_comments").insert({ nickname: nickname.trim().slice(0, 30), message: message.trim().slice(0, 500) });
     setBusy(false);
-    if (error) setCommentStatus("Kommentar konnte nicht gesendet werden. Bitte später erneut versuchen.");
+    if (error) { console.error("DropZone comment error:", error); setCommentStatus(`Fehler: ${error.message}`); }
     else { setNickname(""); setMessage(""); setCommentStatus("Deine Nachricht ist online! GG 🤝"); }
   }
 
