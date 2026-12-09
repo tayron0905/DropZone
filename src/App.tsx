@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useState } from "react";
-import { ArrowDown, ArrowRight, Crosshair, Gamepad2, Instagram, Mail, MessageCircle, Send, Shield, Swords, Users, Zap } from "lucide-react";
+import { ArrowDown, ArrowRight, Crosshair, Gamepad2, Mail, MessageCircle, Send, Shield, Swords, Users, Zap } from "lucide-react";
 import { isSupabaseConfigured, supabase } from "./lib/supabase";
 
 type Comment = { id: string; nickname: string; message: string; created_at: string };
@@ -20,15 +20,16 @@ export default function App() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (!supabase) return;
+    const client = supabase;
+    if (!client) return;
     let active = true;
-    supabase.from("community_comments").select("id,nickname,message,created_at").order("created_at", { ascending: false }).limit(30)
+    client.from("community_comments").select("id,nickname,message,created_at").order("created_at", { ascending: false }).limit(30)
       .then(({ data, error }) => { if (active && !error && data) setComments(data as Comment[]); });
-    const channel = supabase.channel("public-comments").on("postgres_changes", { event: "*", schema: "public", table: "community_comments" }, () => {
-      supabase.from("community_comments").select("id,nickname,message,created_at").order("created_at", { ascending: false }).limit(30)
+    const channel = client.channel("public-comments").on("postgres_changes", { event: "*", schema: "public", table: "community_comments" }, () => {
+      client.from("community_comments").select("id,nickname,message,created_at").order("created_at", { ascending: false }).limit(30)
         .then(({ data }) => { if (active && data) setComments(data as Comment[]); });
     }).subscribe();
-    return () => { active = false; void supabase.removeChannel(channel); };
+    return () => { active = false; void client.removeChannel(channel); };
   }, []);
 
   async function submitComment(e: FormEvent) {
