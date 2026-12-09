@@ -38,9 +38,14 @@ export default function App() {
     if (!nickname.trim() || !message.trim()) return;
     setBusy(true);
     const { error } = await supabase.from("community_comments").insert({ nickname: nickname.trim().slice(0, 30), message: message.trim().slice(0, 500) });
-    setBusy(false);
-    if (error) { console.error("DropZone comment error:", error); setCommentStatus(`Fehler: ${error.message}`); }
-    else { setNickname(""); setMessage(""); setCommentStatus("Deine Nachricht ist online! GG 🤝"); }
+    if (error) { setBusy(false); console.error("DropZone comment error:", error); setCommentStatus(`Fehler: ${error.message}`); }
+    else {
+      const { data, error: loadError } = await supabase.from("community_comments").select("id,nickname,message,created_at").order("created_at", { ascending: false }).limit(30);
+      setBusy(false);
+      if (loadError) console.error("DropZone comment refresh error:", loadError);
+      if (data) setComments(data as Comment[]);
+      setNickname(""); setMessage(""); setCommentStatus("Deine Nachricht ist online! GG 🤝");
+    }
   }
 
   async function submitContact(e: FormEvent) {
